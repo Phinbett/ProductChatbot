@@ -1,0 +1,11 @@
+{
+  "queries": [
+    { "text": "black running shoes under 150", "language": "en", "expectedIntent": "product_search" },
+    { "text": "wireless noise canceling headphones", "language": "en", "expectedIntent": "product_search" },
+    { "text": "how much does the Samsung watch cost", "language": "en", "expectedIntent": "price_inquiry" },
+    { "text": "hello", "language": "en", "expectedIntent": "greeting" },
+    { "text": "quiero zapatos rojos baratos", "language": "es", "expectedIntent": "product_search" },
+    { "text": "je cherche des chaussures de course", "language": "fr", "expectedIntent": "product_search" },
+    { "text": "ich suche schwarze schuhe", "language": "de", "expectedIntent": "product_search" }
+  ]
+}

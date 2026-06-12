@@ -1,0 +1,18 @@
+# .NET
+bin/
+obj/
+*.user
+logs/
+
+# Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# IDE
+.vs/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
