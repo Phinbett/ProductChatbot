@@ -142,14 +142,48 @@ public class ChatService : IChatService
         return conversation;
     }
 
-    private static string DetectIntent(string englishQuery)
+    private static readonly HashSet<string> GreetingWords = new(StringComparer.OrdinalIgnoreCase)
+        { "hello", "hi", "hey", "hiya", "yo", "howdy", "greetings", "hello!", "morning", "afternoon", "evening" };
+
+    private static readonly HashSet<string> GratitudeWords = new(StringComparer.OrdinalIgnoreCase)
+        { "thank", "thanks", "thankyou", "thx", "ty", "appreciate", "appreciated", "cheers" };
+
+    // Conversational filler that carries no product intent on its own.
+    private static readonly HashSet<string> FillerWords = new(StringComparer.OrdinalIgnoreCase)
+        { "there", "im", "am", "good", "day", "how", "are", "you", "doing", "is", "it", "going", "please", "just", "so", "well", "ok", "okay", "the", "a", "an", "to", "and", "lot", "much", "very" };
+
+    internal static string DetectIntent(string englishQuery)
     {
         var q = englishQuery.ToLowerInvariant();
-        if (ContainsAny(q, "hello", "hi ", "hey", "good morning", "good evening")) return "greeting";
-        if (ContainsAny(q, "thank", "thanks", "appreciate")) return "gratitude";
-        if (ContainsAny(q, "how much", "price of", "cost of", "what is the price", "how expensive")) return "price_inquiry";
+        if (ContainsAny(q, "how much", "price of", "cost of", "what is the price", "how expensive"))
+            return "price_inquiry";
+
+        var tokens = Tokenize(q);
+        if (tokens.Count == 0) return "greeting";
+
+        var hasGreeting = tokens.Any(GreetingWords.Contains);
+        var hasGratitude = tokens.Any(GratitudeWords.Contains);
+
+        // Tokens that aren't greetings, thanks or filler are treated as product signals.
+        var meaningful = tokens.Count(t =>
+            !GreetingWords.Contains(t) && !GratitudeWords.Contains(t) && !FillerWords.Contains(t));
+
+        if (meaningful == 0)
+        {
+            if (hasGratitude) return "gratitude";
+            return "greeting"; // pure greeting / small-talk (e.g. "hi", "good morning", "how are you")
+        }
+
+        // Mixed message such as "hi, I want red shoes" -> still a product search.
         return "product_search";
     }
+
+    private static List<string> Tokenize(string text)
+        => text.ToLowerInvariant()
+            .Split(new[] { ' ', ',', '.', '!', '?', ';', ':', '\n', '\r', '\t', '-', '/' },
+                StringSplitOptions.RemoveEmptyEntries)
+            .Where(t => t.Length > 1)
+            .ToList();
 
     private static bool ContainsAny(string text, params string[] needles)
         => needles.Any(n => text.Contains(n, StringComparison.OrdinalIgnoreCase));

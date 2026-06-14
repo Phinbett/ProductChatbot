@@ -20,6 +20,7 @@ docker --version   # optional, recommended
 # From the project root (LLMBot)
 
 # 1. Start PostgreSQL + pgvector (creates DB "product_chatbot" and user "productLLM")
+#    Published on host port 5433 to avoid clashing with a local PostgreSQL on 5432.
 docker-compose up -d
 
 # 2. Wait ~10s for the DB to become healthy
@@ -28,7 +29,7 @@ docker-compose up -d
 # 3. Run the backend — migrations + seeding happen automatically on startup
 cd src/ProductChatbot.API
 dotnet restore
-dotnet run --urls "http://localhost:5000"
+dotnet run --urls "http://localhost:5080"   # 5000 is reserved by Windows
 
 # 4. In another terminal, start the frontend
 cd frontend
@@ -38,7 +39,7 @@ npm run dev        # http://localhost:5173
 
 Open:
 - **App:** http://localhost:5173
-- **Swagger:** http://localhost:5000/swagger
+- **Swagger:** http://localhost:5080/swagger
 
 ---
 
@@ -60,8 +61,12 @@ dotnet ef database update          # requires: dotnet tool install --global dotn
 The connection string lives in `src/ProductChatbot.API/appsettings.json`:
 
 ```
-Host=localhost;Port=5432;Database=product_chatbot;Username=productLLM;Password=Qwerty123!
+Host=localhost;Port=5433;Database=product_chatbot;Username=productLLM;Password=Qwerty123!
 ```
+
+> The Docker DB is published on **5433**. If you instead use a local PostgreSQL on the
+> default 5432, change `Port=5433` back to `Port=5432` in
+> `src/ProductChatbot.API/appsettings.json` and update `frontend/.env` if needed.
 
 ---
 
@@ -104,13 +109,13 @@ psql -U productLLM -d product_chatbot -c "SELECT COUNT(*) FROM products WHERE \"
 Try the debug + search endpoints:
 
 ```bash
-curl "http://localhost:5000/api/debug/vector-stats"
-curl "http://localhost:5000/api/products/search?q=black%20running%20shoes&limit=5"
+curl "http://localhost:5080/api/debug/vector-stats"
+curl "http://localhost:5080/api/products/search?q=black%20running%20shoes&limit=5"
 
 # Multi-language chat
-curl -X POST http://localhost:5000/api/chat -H "Content-Type: application/json" \
+curl -X POST http://localhost:5080/api/chat -H "Content-Type: application/json" \
   -d '{ "message": "zapatos rojos baratos" }'
-curl -X POST http://localhost:5000/api/chat -H "Content-Type: application/json" \
+curl -X POST http://localhost:5080/api/chat -H "Content-Type: application/json" \
   -d '{ "message": "je cherche des chaussures de course" }'
 ```
 
@@ -131,5 +136,10 @@ dotnet test
 - **`dotnet ef` not found** — `dotnet tool install --global dotnet-ef`.
 - **CORS errors in the browser** — the API allows `http://localhost:5173` and `:3000`.
   Make sure the frontend runs on one of those ports.
+- **`Failed to bind to address http://localhost:5000` (SocketException 10013)** — port 5000 is
+  reserved on Windows. Use `--urls "http://localhost:5080"` (already the default in these docs).
+- **`password authentication failed` against the DB** — a local PostgreSQL may be occupying
+  port 5432; the compose file therefore publishes on 5433. Ensure the connection string uses
+  `Port=5433` (Docker) or stop the conflicting local instance.
 - **pgvector extension missing (manual install)** — install pgvector for your PostgreSQL,
   then re-run `scripts/setup-database.sql`.

@@ -66,17 +66,21 @@ ProductChatbot (LLMBot)
 | GET    | `/api/debug/similarity?query=` | Top-5 similarity scores |
 | GET    | `/api/debug/vector-stats` | Vector statistics |
 
-Swagger UI: `http://localhost:5000/swagger`.
+Swagger UI: `http://localhost:5080/swagger`.
 
 ## Quick start
 
 See **[SETUP.md](./SETUP.md)** for full instructions. TL;DR:
 
 ```bash
-docker-compose up -d                      # PostgreSQL + pgvector
-cd src/ProductChatbot.API && dotnet run --urls "http://localhost:5000"
+docker-compose up -d                      # PostgreSQL + pgvector on host port 5433
+cd src/ProductChatbot.API && dotnet run --urls "http://localhost:5080"
 cd frontend && npm install && npm run dev # http://localhost:5173
 ```
+
+> Ports: the API runs on **5080** (Windows reserves 5000) and the database is published on
+> host port **5433** (to avoid clashing with a locally-installed PostgreSQL on 5432). The
+> frontend reads the API URL from `frontend/.env`.
 
 ## Design decisions & notes
 

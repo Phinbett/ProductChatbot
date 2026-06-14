@@ -57,7 +57,7 @@ export function useChat() {
           id: uid(),
           role: 'assistant',
           content:
-            'Sorry, I could not reach the server. Make sure the API is running on http://localhost:5000.',
+            'Sorry, I could not reach the server. Make sure the API is running on http://localhost:5080.',
           error: true,
         },
       ]);
