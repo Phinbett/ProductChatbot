@@ -18,6 +18,45 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - chatbot_network
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: product_chatbot_api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=product_chatbot;Username=productLLM;Password=Qwerty123!"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    networks:
+      - chatbot_network
+    volumes:
+      - ./logs:/app/logs
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: product_chatbot_frontend
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+    networks:
+      - chatbot_network
+    restart: unless-stopped
 
 volumes:
   postgres_data:
+
+networks:
+  chatbot_network:
+    driver: bridge

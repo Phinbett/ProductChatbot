@@ -118,3 +118,11 @@ app.Run();
 
 // Exposed for WebApplicationFactory integration tests.
 public partial class Program { }
+
+//# Build and run everything
+//docker-compose up --build
+
+//# Access the app
+//# Frontend: http://localhost
+//# API: http://localhost:8080
+//# Swagger: http://localhost:8080/swagger/index.html

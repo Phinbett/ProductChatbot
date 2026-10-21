@@ -1,7 +1,7 @@
 import axios from 'axios';
 import type { ChatRequest, ChatResponse, FeedbackDto, ProductDto } from '../types';
 
-const baseURL = import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api';
+const baseURL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api';
 
 const client = axios.create({
   baseURL,
