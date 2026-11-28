@@ -67,6 +67,7 @@ ProductChatbot (LLMBot)
 | GET    | `/api/debug/vector-stats` | Vector statistics |
 
 Swagger UI: `http://localhost:5080/swagger`.
+#Screenshot: `docs/Screenshot.png`
 
 ## Quick start
 
